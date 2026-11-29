@@ -1,0 +1,29 @@
+{
+  // 重鑄 + 點金：洗到 stop 群組中有 1 條符合就停
+  "name": "重鑄點金",
+  "maxActions": 500,
+  "groups": {
+    "stop": [
+      { "text": "區域中的神諭掉落更高價值的通貨碎片" }
+    ]
+  },
+  "steps": [
+    {
+      "id": "check",
+      "transitions": [
+        { "when": { "type": "count", "group": "stop", "min": 1 }, "goto": "@success" },
+        { "when": { "type": "rarity", "is": "normal" }, "goto": "alch" },
+        { "goto": "scour" }
+      ]
+    },
+    { "id": "scour", "use": "scouring", "transitions": [ { "goto": "alch" } ] },
+    {
+      "id": "alch",
+      "use": "alchemy",
+      "transitions": [
+        { "when": { "type": "count", "group": "stop", "min": 1 }, "goto": "@success" },
+        { "goto": "scour" }
+      ]
+    }
+  ]
+}
