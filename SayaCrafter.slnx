@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SayaCrafter.App/SayaCrafter.App.csproj" />
+    <Project Path="src/SayaCrafter.Core/SayaCrafter.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SayaCrafter.Core.Tests/SayaCrafter.Core.Tests.csproj" />
+  </Folder>
+</Solution>

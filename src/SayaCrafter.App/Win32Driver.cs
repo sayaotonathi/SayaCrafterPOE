@@ -152,7 +152,9 @@ internal sealed class Win32Driver(AppSettings settings, Action<string> log) : IG
 
     private void MoveTo(Point screen, CancellationToken ct)
     {
-        if (Native.CursorPos == screen) return;
+        // SendInput 的絕對座標有 1px 左右的捨入誤差，已經在目標上就不必再移
+        var cur = Native.CursorPos;
+        if (Math.Abs(cur.X - screen.X) <= 2 && Math.Abs(cur.Y - screen.Y) <= 2) return;
         Native.MoveMouse(screen);
         Wait(settings.AfterMoveMs, ct);
     }
