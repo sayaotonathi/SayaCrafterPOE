@@ -1,0 +1,117 @@
+<Window x:Class="SayaCrafter.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SayaCrafter" Width="760" Height="620" MinWidth="560" MinHeight="420">
+    <DockPanel Margin="10">
+        <StatusBar DockPanel.Dock="Bottom" Margin="0,8,0,0">
+            <StatusBarItem>
+                <TextBlock x:Name="StatusText" Text="停止中" />
+            </StatusBarItem>
+        </StatusBar>
+        <TabControl x:Name="Tabs">
+            <TabItem Header="執行">
+                <DockPanel Margin="10">
+                    <DockPanel DockPanel.Dock="Top" LastChildFill="True">
+                        <TextBlock DockPanel.Dock="Left" Text="流程" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <Button DockPanel.Dock="Right" Content="重新整理" Click="RefreshFlows_Click" Margin="8,0,0,0" />
+                        <ComboBox x:Name="FlowCombo" SelectionChanged="FlowCombo_SelectionChanged" />
+                    </DockPanel>
+                    <TextBlock x:Name="FlowInfo" DockPanel.Dock="Top" Margin="0,8,0,0" TextWrapping="Wrap" Foreground="Gray" />
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,10,0,10">
+                        <Button x:Name="StartButton" Content="開始 (F2)" Click="Start_Click" />
+                        <Button x:Name="StopButton" Content="停止 (F3)" Click="Stop_Click" IsEnabled="False" />
+                        <Button Content="清除紀錄" Click="ClearLog_Click" />
+                    </StackPanel>
+                    <ListBox x:Name="LogList" FontFamily="Consolas, Microsoft JhengHei UI" />
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="流程編輯">
+                <DockPanel Margin="10">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                        <Button Content="驗證" Click="ValidateFlow_Click" />
+                        <Button Content="儲存" Click="SaveFlow_Click" />
+                        <TextBlock Text="另存檔名" VerticalAlignment="Center" Margin="8,0,6,0" />
+                        <TextBox x:Name="SaveAsName" Width="160" />
+                        <Button Content="另存新檔" Click="SaveFlowAs_Click" Margin="8,0,0,0" />
+                    </StackPanel>
+                    <TextBlock x:Name="EditorMessage" DockPanel.Dock="Bottom" Margin="0,8,0,0" TextWrapping="Wrap" />
+                    <TextBox x:Name="FlowEditor" AcceptsReturn="True" AcceptsTab="True" FontFamily="Consolas, Microsoft JhengHei UI"
+                             VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" VerticalContentAlignment="Top" />
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="位置">
+                <DockPanel Margin="10">
+                    <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,8"
+                               Text="按該列的「擷取」，把滑鼠移到遊戲內的目標上再按 F1。位置以遊戲畫面的比例儲存，換解析度不必重設。「代號」就是流程檔裡 use 填的名稱，可以自己新增其他通貨。" />
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button Content="新增一列" Click="AddPosition_Click" />
+                        <Button Content="刪除選取列" Click="RemovePosition_Click" />
+                        <Button Content="儲存設定" Click="SaveSettings_Click" />
+                    </StackPanel>
+                    <DataGrid x:Name="PositionGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+                              HeadersVisibility="Column" SelectionMode="Single">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="代號" Binding="{Binding Key, UpdateSourceTrigger=LostFocus}" Width="140" />
+                            <DataGridTextColumn Header="名稱" Binding="{Binding Label, UpdateSourceTrigger=LostFocus}" Width="*" />
+                            <DataGridTextColumn Header="X" Binding="{Binding X, StringFormat=F4}" Width="80" />
+                            <DataGridTextColumn Header="Y" Binding="{Binding Y, StringFormat=F4}" Width="80" />
+                            <DataGridTemplateColumn Header="" Width="80">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="擷取" Click="Capture_Click" Margin="2" Padding="6,1" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="設定">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="260" />
+                                <ColumnDefinition Width="160" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="32" />
+                                <RowDefinition Height="32" />
+                                <RowDefinition Height="32" />
+                                <RowDefinition Height="32" />
+                                <RowDefinition Height="32" />
+                                <RowDefinition Height="32" />
+                                <RowDefinition Height="32" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="遊戲視窗標題" VerticalAlignment="Center" />
+                            <TextBox Grid.Row="0" Grid.Column="1" x:Name="WindowTitleBox" Margin="0,3" />
+                            <TextBlock Grid.Row="1" Text="滑鼠移動後等待 (ms)" VerticalAlignment="Center" />
+                            <TextBox Grid.Row="1" Grid.Column="1" x:Name="AfterMoveBox" Margin="0,3" />
+                            <TextBlock Grid.Row="2" Text="按鍵按住時間 (ms)" VerticalAlignment="Center" />
+                            <TextBox Grid.Row="2" Grid.Column="1" x:Name="PressBox" Margin="0,3" />
+                            <TextBlock Grid.Row="3" Text="點擊後等待 (ms)" VerticalAlignment="Center" />
+                            <TextBox Grid.Row="3" Grid.Column="1" x:Name="AfterClickBox" Margin="0,3" />
+                            <TextBlock Grid.Row="4" Text="等剪貼簿更新上限 (ms)" VerticalAlignment="Center" />
+                            <TextBox Grid.Row="4" Grid.Column="1" x:Name="CopyTimeoutBox" Margin="0,3" />
+                            <TextBlock Grid.Row="5" Text="等物品變化上限 (ms)" VerticalAlignment="Center" />
+                            <TextBox Grid.Row="5" Grid.Column="1" x:Name="ChangeTimeoutBox" Margin="0,3" />
+                            <CheckBox Grid.Row="6" Grid.ColumnSpan="2" x:Name="AdvancedCopyBox" VerticalAlignment="Center"
+                                      Content="使用進階複製 Ctrl+Alt+C（可判斷前後綴與階級）" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,10">
+                            <Button Content="儲存設定" Click="SaveSettings_Click" />
+                            <Button Content="解析目前剪貼簿" Click="ParseClipboard_Click" />
+                        </StackPanel>
+                        <TextBlock TextWrapping="Wrap" Foreground="Gray" Margin="0,0,0,6"
+                                   Text="在遊戲裡對物品按 Ctrl+Alt+C（或 Ctrl+C）後按「解析目前剪貼簿」，可以確認程式看到的稀有度、前後綴與數值是否正確。" />
+                        <TextBox x:Name="ParseOutput" IsReadOnly="True" AcceptsReturn="True" MinHeight="180" TextWrapping="Wrap"
+                                 FontFamily="Consolas, Microsoft JhengHei UI" VerticalContentAlignment="Top" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

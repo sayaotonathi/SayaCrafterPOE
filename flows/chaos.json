@@ -1,0 +1,28 @@
+{
+  // 混沌石連點：洗到 stop 群組中有 1 條符合就停
+  "name": "混沌石",
+  "maxActions": 500,
+  "groups": {
+    "stop": [
+      { "text": "+ 最大生命", "min": 80 }
+    ]
+  },
+  "steps": [
+    {
+      "id": "check",
+      "transitions": [
+        { "when": { "type": "count", "group": "stop", "min": 1 }, "goto": "@success" },
+        { "goto": "chaos" }
+      ]
+    },
+    {
+      "id": "chaos",
+      "use": "chaos",
+      "holdShift": true,
+      "transitions": [
+        { "when": { "type": "count", "group": "stop", "min": 1 }, "goto": "@success" },
+        { "goto": "chaos" }
+      ]
+    }
+  ]
+}

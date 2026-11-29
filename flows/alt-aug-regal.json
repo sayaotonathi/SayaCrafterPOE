@@ -1,0 +1,64 @@
+{
+  // 改造 → （可增幅就增幅）→ （符合富豪條件就富豪）→ 沒中就重鑄蛻變重來
+  // 需要進階複製（Ctrl+Alt+C），因為要判斷魔法裝還有沒有空詞綴
+  "name": "改造＋增幅＋富豪",
+  "maxActions": 2000,
+  "groups": {
+    // 最終目標：符合 2 條就停
+    "stop": [
+      { "text": "+ 最大生命", "min": 80 },
+      { "text": "增加 % 閃避值", "min": 20 }
+    ],
+    // 有其中一條、且還有空詞綴時，值得點增幅
+    "aug": [
+      { "text": "+ 最大生命", "min": 80 }
+    ],
+    // 符合幾條才值得點富豪
+    "regal": [
+      { "text": "+ 最大生命", "min": 80 },
+      { "text": "增加 % 閃避值", "min": 20 }
+    ]
+  },
+  "steps": [
+    {
+      "id": "check",
+      "transitions": [
+        { "when": { "type": "count", "group": "stop", "min": 2 }, "goto": "@success" },
+        { "when": { "type": "rarity", "is": "normal" }, "goto": "transmute" },
+        { "when": { "type": "rarity", "is": "magic" }, "goto": "judge" },
+        { "goto": "scour" }
+      ]
+    },
+    { "id": "transmute", "use": "transmutation", "transitions": [ { "goto": "judge" } ] },
+    {
+      // 純判斷步驟：決定魔法裝下一步要做什麼
+      "id": "judge",
+      "transitions": [
+        { "when": { "type": "count", "group": "stop", "min": 2 }, "goto": "@success" },
+        { "when": { "type": "count", "group": "regal", "min": 2 }, "goto": "regal" },
+        {
+          "when": {
+            "type": "all",
+            "of": [
+              { "type": "count", "group": "aug", "min": 1 },
+              { "type": "affixes", "kind": "any", "max": 1 }
+            ]
+          },
+          "goto": "augment"
+        },
+        { "goto": "alter" }
+      ]
+    },
+    { "id": "alter", "use": "alteration", "holdShift": true, "transitions": [ { "goto": "judge" } ] },
+    { "id": "augment", "use": "augmentation", "transitions": [ { "goto": "judge" } ] },
+    {
+      "id": "regal",
+      "use": "regal",
+      "transitions": [
+        { "when": { "type": "count", "group": "stop", "min": 2 }, "goto": "@success" },
+        { "goto": "scour" }
+      ]
+    },
+    { "id": "scour", "use": "scouring", "transitions": [ { "goto": "transmute" } ] }
+  ]
+}

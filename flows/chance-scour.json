@@ -1,0 +1,24 @@
+{
+  // 機會 + 重鑄：點到傳奇為止
+  "name": "機會重鑄",
+  "maxActions": 2000,
+  "steps": [
+    {
+      "id": "check",
+      "transitions": [
+        { "when": { "type": "rarity", "is": "unique" }, "goto": "@success" },
+        { "when": { "type": "rarity", "is": "normal" }, "goto": "chance" },
+        { "goto": "scour" }
+      ]
+    },
+    {
+      "id": "chance",
+      "use": "chance",
+      "transitions": [
+        { "when": { "type": "rarity", "is": "unique" }, "goto": "@success" },
+        { "goto": "scour" }
+      ]
+    },
+    { "id": "scour", "use": "scouring", "transitions": [ { "goto": "chance" } ] }
+  ]
+}

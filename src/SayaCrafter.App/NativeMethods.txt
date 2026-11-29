@@ -1,0 +1,15 @@
+SendInput
+MapVirtualKey
+GetSystemMetrics
+GetCursorPos
+GetClientRect
+ClientToScreen
+ScreenToClient
+GetForegroundWindow
+SetForegroundWindow
+FindWindow
+IsWindow
+IsIconic
+RegisterHotKey
+UnregisterHotKey
+GetClipboardSequenceNumber
